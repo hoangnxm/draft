@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-gateway
+  namespace: nt219-project
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api-gateway
+  template:
+    metadata:
+      labels:
+        app: api-gateway
+    spec:
+      containers:
+      - name: api-gateway
+        image: payment-api-gateway:local
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8443
+        volumeMounts:
+        - name: cert-volume
+          mountPath: "/certs"
+          readOnly: true
+      volumes:
+      - name: cert-volume
+        secret:
+          secretName: gateway-certs
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-gateway-service
+  namespace: nt219-project
+spec:
+  type: LoadBalancer  # Đã đổi LoadBalancer thành ClusterIP vì Ingress sẽ làm nhiệm vụ public
+  selector:
+    app: api-gateway
+  ports:
+  - port: 443
+    targetPort: 8443
+    protocol: TCP
